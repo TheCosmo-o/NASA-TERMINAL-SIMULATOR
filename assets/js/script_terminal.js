@@ -1,0 +1,118 @@
+const loginScreen = document.getElementById('loginScreen');
+const terminal = document.getElementById('terminal');
+
+const wishes = [
+  "Mission Control: Establishing secure uplink...",
+  "Verifying astronaut credentials...",
+  "Life support systems: ONLINE",
+  "Fuel levels: 100% - optimal",
+  "Navigation systems: CALIBRATED",
+  "Communication arrays: ACTIVE",
+  "Final check: All systems GREEN",
+  "Preparing for T-minus countdown...",
+  "Ignition sequence started",
+  "🚀 Liftoff! Apollo sequence initiated..."
+];
+
+
+const errorResponses = [
+  "Warning: Oxygen pressure anomaly detected",
+  "Alert: Trajectory misalignment – course correction required",
+  "Error: Communication link unstable",
+  "Critical: Thermal shield integrity compromised",
+  "System Failure: Gyroscope malfunction",
+  "Alert: Unexpected object detected in flight path"
+];
+
+
+let currentWish = 0;
+
+
+
+// Animacja jednej linii (prompt + tekst)
+function typeLine(text, callback) {
+  const lineDiv = document.createElement('div');
+  lineDiv.classList.add('line');
+  terminal.appendChild(lineDiv);
+
+  const promptSpan = document.createElement('span');
+  promptSpan.classList.add('prompt');
+  promptSpan.textContent = "mission@houston:~$ ";
+  lineDiv.appendChild(promptSpan);
+
+  const textSpan = document.createElement('span');
+  lineDiv.appendChild(textSpan);
+
+  let i = 0;
+  function typeChar() {
+    if(i < text.length) {
+      textSpan.textContent += text[i];
+      i++;
+      setTimeout(typeChar, 50);
+    } else {
+      if(callback) callback();
+    }
+  }
+  typeChar();
+}
+
+// Wyświetlanie życzeń po kolei
+function typeWishes() {
+  if(currentWish < wishes.length) {
+    typeLine(wishes[currentWish], () => {
+      currentWish++;
+      typeWishes();
+    });
+  } else {
+    showGUIError();
+  }
+}
+
+// Komunikat błędu GUI po życzeniach
+function showGUIError() {
+  const errorLine = document.createElement('div');
+  errorLine.classList.add('line', 'error');
+  errorLine.textContent = "Błąd z załadowaniem GUI, obecnie nie jesteśmy w stanie przywrócić graficznej szaty systemu";
+  terminal.appendChild(errorLine);
+
+  setTimeout(startInteractive, 500);
+}
+
+// Interaktywny terminal
+function startInteractive() {
+  const lineDiv = document.createElement('div');
+  lineDiv.classList.add('line');
+  terminal.appendChild(lineDiv);
+
+  const promptSpan = document.createElement('span');
+  promptSpan.classList.add('prompt');
+  promptSpan.textContent = "mission@houston:~$ ";
+  lineDiv.appendChild(promptSpan);
+
+  const textSpan = document.createElement('span');
+  lineDiv.appendChild(textSpan);
+
+  let userInput = "";
+  document.addEventListener('keydown', function handler(e) {
+    if(e.key.length === 1) {
+      userInput += e.key;
+      textSpan.textContent = userInput;
+    } else if(e.key === "Backspace") {
+      userInput = userInput.slice(0, -1);
+      textSpan.textContent = userInput;
+    } else if(e.key === "Enter") {
+      document.removeEventListener('keydown', handler);
+
+      // Błąd pod spodem w czerwonym kolorze
+      const errorLine = document.createElement('div');
+      errorLine.classList.add('line', 'error');
+      const errorSpan = document.createElement('span');
+      errorSpan.textContent = errorResponses[Math.floor(Math.random() * errorResponses.length)];
+      errorLine.appendChild(errorSpan);
+      terminal.appendChild(errorLine);
+
+      startInteractive();
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+  });
+}
